@@ -509,7 +509,124 @@
     </div>
   </section>
 
-  <!-- ============ 6. DIVERGENCE ============ -->
+  <!-- ============ 6. ARR & THE MULTIPLE ============ -->
+  <section>
+    <style>
+      .ga-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:26px}
+      .ga{background:rgba(255,255,255,.55);padding:20px 18px}
+      .ga .who{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+      .ga .who.c{color:var(--crwd)} .ga .who.y{color:var(--cyera)}
+      .ga .mult{font-family:'Fraunces',serif;font-size:30px;font-weight:500;margin:8px 0 2px;line-height:1}
+      .ga .det{font-size:12px;color:var(--muted);line-height:1.45}
+      .ga-foot{margin-top:18px;font-size:13.5px;color:var(--ink);background:var(--crwd-soft);border-left:3px solid var(--crwd);padding:14px 16px;border-radius:0 4px 4px 0}
+      .ga-foot b{font-weight:700}
+    </style>
+    <div class="sec-head rv">
+      <span class="sec-no">06</span>
+      <div>
+        <h2>ARR over time, and the multiple problem</h2>
+        <p class="lead">Cyera's ARR ramp is real, and on a same-age basis it is actually faster than CrowdStrike's was. The concern is not the growth. It is the price being paid for it: 80x ARR is multiples of what that growth has ever earned in this category.</p>
+      </div>
+    </div>
+
+    <div class="chart-card rv">
+      <svg viewBox="0 0 900 470" role="img" aria-label="ARR by company age, log scale">
+        <!-- gridlines: $10M(y380) $100M(y267) $1B(y153) $10B(y40) -->
+        <g stroke="var(--line-2)" stroke-width="1">
+          <line x1="70" y1="40"  x2="870" y2="40"/>
+          <line x1="70" y1="153" x2="870" y2="153"/>
+          <line x1="70" y1="267" x2="870" y2="267"/>
+          <line x1="70" y1="380" x2="870" y2="380"/>
+        </g>
+        <g class="axis-lbl" text-anchor="end">
+          <text x="60" y="44">$10B</text>
+          <text x="60" y="157">$1B</text>
+          <text x="60" y="271">$100M</text>
+          <text x="60" y="384">$10M</text>
+        </g>
+        <g class="axis-lbl" text-anchor="middle">
+          <text x="70"  y="402">Yr 0</text>
+          <text x="270" y="402">Yr 4</text>
+          <text x="470" y="402">Yr 8</text>
+          <text x="670" y="402">Yr 12</text>
+          <text x="870" y="402">Yr 16</text>
+        </g>
+        <text x="470" y="430" class="axis-lbl" text-anchor="middle" style="letter-spacing:.18em;text-transform:uppercase">Years since founding · log ARR scale</text>
+
+        <!-- $150M ARR reference line (y=247) -->
+        <line x1="70" y1="247" x2="870" y2="247" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/>
+        <text x="864" y="242" class="axis-lbl" text-anchor="end" style="font-size:9.5px">~$150M ARR</text>
+
+        <!-- CrowdStrike ARR path -->
+        <polyline fill="none" stroke="var(--crwd)" stroke-width="2.5" stroke-linejoin="round"
+          points="420,250 470,210 520,178 570,151 620,126 670,107 720,93 770,82 820,72"/>
+        <g fill="var(--crwd)">
+          <circle cx="420" cy="250" r="4"/><circle cx="470" cy="210" r="4"/>
+          <circle cx="520" cy="178" r="4"/><circle cx="570" cy="151" r="4"/>
+          <circle cx="620" cy="126" r="4"/><circle cx="670" cy="107" r="4"/>
+          <circle cx="720" cy="93" r="4"/><circle cx="770" cy="82" r="4"/>
+          <circle cx="820" cy="72" r="5" stroke="var(--paper)" stroke-width="2"/>
+        </g>
+        <!-- IPO marker -->
+        <circle cx="490" cy="203" r="5.5" fill="none" stroke="var(--crwd)" stroke-width="2"/>
+        <text x="498" y="198" class="pt-lbl" fill="var(--crwd)" text-anchor="start" style="font-size:9.5px">IPO '19 · ~18x ARR</text>
+        <g class="pt-lbl" fill="var(--crwd)">
+          <text x="828" y="68" text-anchor="end">$5.25B '26</text>
+          <text x="414" y="263" text-anchor="end">$141M '18</text>
+        </g>
+
+        <!-- Cyera ARR path -->
+        <polyline fill="none" stroke="var(--cyera)" stroke-width="2.5" stroke-linejoin="round"
+          points="220,335 250,306 290,284 320,267 340,247"/>
+        <g fill="var(--cyera)">
+          <circle cx="220" cy="335" r="4"/><circle cx="250" cy="306" r="4"/>
+          <circle cx="290" cy="284" r="4"/><circle cx="320" cy="267" r="4"/>
+          <circle cx="340" cy="247" r="5.5" stroke="var(--paper)" stroke-width="2"/>
+        </g>
+        <g class="pt-lbl" fill="var(--cyera)">
+          <text x="214" y="347" text-anchor="end">$25M '24</text>
+          <text x="346" y="240" text-anchor="start">$150M '26</text>
+        </g>
+
+        <!-- valuation-at-150M callouts -->
+        <rect x="330" y="255" width="118" height="34" rx="3" fill="var(--cyera)" opacity=".1"/>
+        <text x="345" y="270" class="pt-lbl" fill="var(--cyera)" style="font-size:11px">$12B valuation</text>
+        <text x="345" y="283" class="axis-lbl" fill="var(--cyera)" style="font-size:9px">at ~$150M ARR (yr 5)</text>
+        <text x="426" y="305" class="pt-lbl" fill="var(--crwd)" text-anchor="start" style="font-size:11px">CRWD: ~$3B</text>
+        <text x="426" y="318" class="axis-lbl" fill="var(--crwd)" text-anchor="start" style="font-size:9px">at ~$141M ARR (yr 7, 2018)</text>
+
+        <!-- legend -->
+        <g transform="translate(96,52)">
+          <circle cx="0" cy="0" r="4" fill="var(--crwd)"/><text x="10" y="4" class="axis-lbl" style="font-size:11px">CrowdStrike</text>
+          <circle cx="105" cy="0" r="4" fill="var(--cyera)"/><text x="115" y="4" class="axis-lbl" style="font-size:11px">Cyera</text>
+        </g>
+      </svg>
+      <p class="chart-note">Cyera crosses ~$150M ARR around year five from founding; CrowdStrike crossed the same level around year seven. So the ramp is genuinely faster. But at that identical ARR scale, CrowdStrike was valued near $3B (its 2018 Series E) and Cyera is valued at $12B, roughly four times as much for a comparable revenue base. CrowdStrike's ARR figures are reported fiscal-year-end; Cyera's are estimates from round disclosures.</p>
+    </div>
+
+    <div class="ga-grid rv">
+      <div class="ga">
+        <div class="who c">CrowdStrike · IPO 2019</div>
+        <div class="mult" style="color:var(--crwd)">~18x</div>
+        <div class="det">~$365M ARR, growing ~100%. The multiple it actually listed at, in hypergrowth.</div>
+      </div>
+      <div class="ga">
+        <div class="who c">CrowdStrike · today</div>
+        <div class="mult" style="color:var(--crwd)">~37x</div>
+        <div class="det">$5.25B ARR, growing ~24%. Rich for the growth, reflecting the 2026 AI re-rating.</div>
+      </div>
+      <div class="ga">
+        <div class="who y">Cyera · now</div>
+        <div class="mult" style="color:var(--cyera)">~80x</div>
+        <div class="det">~$150M ARR, tripling. Above where any of these names traded, public or private.</div>
+      </div>
+    </div>
+    <div class="ga-foot rv">
+      <b>The honest read:</b> adjusted for growth, Cyera is not absurd next to CrowdStrike's frothy ~37x-on-24% mark today; per point of growth it is actually cheaper. The problem is the absolute level and the base rate. 80x ARR underwrites years of uninterrupted tripling, and no security name has held that. CrowdStrike decelerated from 122% to ~24% ARR growth over eight years; SentinelOne listed near a 60x-plus revenue multiple in 2021 and trades around 4x today. Cyera's multiple prices in a path that has, historically, almost never survived contact with the law of large numbers.
+    </div>
+  </section>
+
+  <!-- ============ 7. DIVERGENCE ============ -->
   <section>
     <div class="diverge rv">
       <div class="eyebrow">The honest caveat</div>

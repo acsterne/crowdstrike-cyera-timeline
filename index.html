@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrowdStrike → Cyera: The Same Playbook, Compressed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F1E9;
+    --paper-2:#EDE8DC;
+    --ink:#16181D;
+    --muted:#5A5E68;
+    --faint:#8A8E98;
+    --crwd:#C2192B;       /* CrowdStrike crimson */
+    --crwd-soft:#F2DBDD;
+    --cyera:#0C8A85;      /* Cyera teal */
+    --cyera-soft:#D2E8E6;
+    --line:rgba(22,24,29,.14);
+    --line-2:rgba(22,24,29,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Hanken Grotesk',sans-serif;
+    line-height:1.55;
+    background-image:
+      radial-gradient(circle at 12% -10%, rgba(194,25,43,.05), transparent 38%),
+      radial-gradient(circle at 92% 4%, rgba(12,138,133,.06), transparent 40%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:clamp(28px,5vw,72px) clamp(20px,5vw,56px) 90px}
+
+  /* ---------- type ---------- */
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--faint)}
+  h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(34px,6vw,62px);line-height:1.02;letter-spacing:-.015em;margin:18px 0 0}
+  h1 em{font-style:italic;color:var(--crwd)}
+  h1 .ty{font-style:italic;color:var(--cyera)}
+  .dek{font-size:clamp(15px,1.9vw,19px);color:var(--muted);max-width:62ch;margin-top:22px}
+  h2{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(23px,3.2vw,32px);letter-spacing:-.01em;line-height:1.1}
+  .sec-no{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);letter-spacing:.1em}
+  .lead{font-size:15.5px;color:var(--muted);max-width:64ch;margin-top:12px}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  section{margin-top:clamp(54px,8vw,96px)}
+  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:34px}
+  .sec-head .sec-no{flex:0 0 auto;padding-top:4px}
+
+  /* ---------- header meta ---------- */
+  .meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  .meta .item{font-size:13px;color:var(--muted)}
+  .meta .item b{color:var(--ink);font-weight:600}
+  .legend{display:flex;gap:22px;margin-top:26px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot.c{background:var(--crwd)} .dot.y{background:var(--cyera)}
+
+  /* ---------- stage table ---------- */
+  .stages{display:flex;flex-direction:column;gap:0}
+  .stage{
+    display:grid;grid-template-columns:1fr 150px 1fr;align-items:stretch;
+    border-top:1px solid var(--line);
+  }
+  .stage:last-child{border-bottom:1px solid var(--line)}
+  .stage .mid{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:18px 8px;background:linear-gradient(var(--paper-2),var(--paper-2));border-left:1px solid var(--line-2);border-right:1px solid var(--line-2);
+  }
+  .stage .mid .label{font-family:'Fraunces',serif;font-style:italic;font-size:15px;color:var(--ink)}
+  .stage .mid .sub{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+  .cell{padding:18px 20px}
+  .cell.c{text-align:right}
+  .cell .yr{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint)}
+  .cell .round{font-weight:700;font-size:15px;margin-top:3px}
+  .cell.c .round{color:var(--crwd)} .cell.y .round{color:var(--cyera)}
+  .cell .val{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);margin-top:4px;font-weight:500}
+  .cell .note{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .cell .lead-inv{font-size:11.5px;color:var(--faint);margin-top:5px}
+  .empty{color:var(--faint);font-style:italic;font-size:13px;display:flex;align-items:center;justify-content:center;height:100%;font-family:'Fraunces',serif}
+
+  /* ---------- valuation chart ---------- */
+  .chart-card{background:rgba(255,255,255,.45);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,3vw,30px)}
+  .chart-note{font-size:13px;color:var(--muted);margin-top:18px;max-width:70ch}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .axis-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;fill:var(--faint)}
+  .pt-lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700}
+
+  /* ---------- product columns ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .pcard{border:1px solid var(--line);border-radius:4px;padding:24px;background:rgba(255,255,255,.4)}
+  .pcard.c{border-top:3px solid var(--crwd)} .pcard.y{border-top:3px solid var(--cyera)}
+  .pcard h3{font-family:'Fraunces',serif;font-weight:500;font-size:20px}
+  .pcard .wedge{font-size:12px;font-family:'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+  .pcard.c .wedge{color:var(--crwd)} .pcard.y .wedge{color:var(--cyera)}
+  .flow{list-style:none;margin-top:18px;position:relative}
+  .flow li{position:relative;padding:0 0 18px 26px;font-size:13.5px;color:var(--ink)}
+  .flow li:last-child{padding-bottom:0}
+  .flow li::before{content:"";position:absolute;left:4px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--paper);border:2px solid var(--faint)}
+  .pcard.c .flow li:first-child::before{border-color:var(--crwd);background:var(--crwd)}
+  .pcard.y .flow li:first-child::before{border-color:var(--cyera);background:var(--cyera)}
+  .flow li::after{content:"";position:absolute;left:7px;top:13px;bottom:0;width:2px;background:var(--line)}
+  .flow li:last-child::after{display:none}
+  .flow li b{font-weight:700}
+  .flow li span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+  /* ---------- backers ---------- */
+  .backers{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .bcol{padding:24px 22px}
+  .bcol.mid{background:var(--paper-2);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .bcol h4{font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:16px}
+  .bcol.c h4{color:var(--crwd)} .bcol.y h4{color:var(--cyera)}
+  .chip{display:inline-block;font-size:12.5px;font-weight:600;padding:5px 11px;margin:0 6px 8px 0;border-radius:30px;background:rgba(255,255,255,.6);border:1px solid var(--line)}
+  .bcol.mid .chip{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .bcol h4 small{display:block;text-transform:none;letter-spacing:0;font-family:'Hanken Grotesk';font-size:11px;color:var(--faint);margin-top:4px;font-weight:400}
+
+  /* ---------- divergence ---------- */
+  .diverge{background:var(--ink);color:var(--paper);border-radius:5px;padding:clamp(26px,4vw,44px)}
+  .diverge .eyebrow{color:rgba(244,241,233,.5)}
+  .diverge h2{color:var(--paper);margin-top:14px}
+  .diverge .lead{color:rgba(244,241,233,.72);max-width:70ch}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(244,241,233,.16);border:1px solid rgba(244,241,233,.16);border-radius:4px;margin-top:30px;overflow:hidden}
+  .metric{background:var(--ink);padding:22px 20px}
+  .metric .k{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,241,233,.5)}
+  .metric .big{font-family:'Fraunces',serif;font-size:34px;font-weight:500;margin:8px 0 2px;line-height:1}
+  .metric .big.c{color:#FF6B7A} .metric .big.y{color:#3FD0C9}
+  .metric .cmp{font-size:12px;color:rgba(244,241,233,.6)}
+  .takeaway{margin-top:28px;padding-top:24px;border-top:1px solid rgba(244,241,233,.16);font-size:15px;color:rgba(244,241,233,.9);max-width:74ch}
+  .takeaway b{color:var(--paper)}
+
+  footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);line-height:1.7}
+  footer .mono{font-size:11px}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+  .rv.in{opacity:1;transform:none}
+
+  @media(max-width:720px){
+    .stage{grid-template-columns:1fr;}
+    .stage .mid{order:-1;border:none;flex-direction:row;gap:10px;padding:12px 8px;background:transparent;border-top:1px solid var(--line-2)}
+    .stage .mid .sub{margin-top:0}
+    .cell.c{text-align:left}
+    .cols{grid-template-columns:1fr}
+    .backers{grid-template-columns:1fr}
+    .bcol.mid{border-left:none;border-right:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .metrics{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header>
+    <div class="eyebrow rv">Cybersecurity · Funding & Product Trajectory · Comparative Note</div>
+    <h1 class="rv">The <em>CrowdStrike</em> playbook,<br>run again by <span class="ty">Cyera</span>.</h1>
+    <p class="dek rv">Same backers. Same arc from a single wedge product to a consolidation platform. Same march from venture rounds toward the public markets. Cyera is tracing CrowdStrike's path on a compressed clock, and at a far richer price.</p>
+
+    <div class="legend rv">
+      <span><span class="dot c"></span>CrowdStrike · founded 2011 · IPO 2019 (Nasdaq: CRWD)</span>
+      <span><span class="dot y"></span>Cyera · founded 2021 · private</span>
+    </div>
+
+    <div class="meta rv">
+      <div class="item"><b>CrowdStrike today:</b> ~$195B market cap, $5.25B ending ARR (FY26)</div>
+      <div class="item"><b>Cyera today:</b> $12B valuation, ~$150M ARR (Jun 2026)</div>
+      <div class="item"><b>Shared lead/early backer:</b> Accel</div>
+    </div>
+  </header>
+
+  <!-- ============ 1. STAGE ALIGNMENT ============ -->
+  <section>
+    <div class="sec-head rv">
+      <span class="sec-no">01</span>
+      <div>
+        <h2>The financing arc, stage for stage</h2>
+        <p class="lead">Aligned by company stage rather than calendar year. CrowdStrike took roughly eight years from Series A to IPO; Cyera has reached a $12B private mark in five, with the public-market step still ahead of it.</p>
+      </div>
+    </div>
+
+    <div class="stages">
+      <div class="stage rv">
+        <div class="cell c">
+          <div class="yr">2012 – 2013</div>
+          <div class="round">Series A / B</div>
+          <div class="val">~$26M / $30M</div>
+          <div class="note">Cloud-native endpoint protection (Falcon) out of stealth.</div>
+          <div class="lead-inv">Warburg Pincus · Accel</div>
+        </div>
+        <div class="mid"><div class="label">Early venture</div><div class="sub">Seed → A/B</div></div>
+        <div class="cell y">
+          <div class="yr">2020 – 2022</div>
+          <div class="round">Seed / Series A</div>
+          <div class="val">~$60M cumulative</div>
+          <div class="note">DSPM (data security posture management) out of stealth.</div>
+          <div class="lead-inv">Cyberstarts · CRV · Accel · Sequoia</div>
+        </div>
+      </div>
+
+      <div class="stage rv">
+        <div class="cell c">
+          <div class="yr">Jul 2015</div>
+          <div class="round">Series C</div>
+          <div class="val">~$100M</div>
+          <div class="note">Validates the cloud-delivered SaaS model; scales go-to-market.</div>
+          <div class="lead-inv">CapitalG (Google) · Rackspace</div>
+        </div>
+        <div class="mid"><div class="label">Scaling</div><div class="sub">Series C</div></div>
+        <div class="cell y">
+          <div class="yr">Jun 2023</div>
+          <div class="round">Series B</div>
+          <div class="val">~$500M valuation</div>
+          <div class="note">Platform momentum; crossover and strategic capital starts circling.</div>
+          <div class="lead-inv">Sequoia · Accel · Redpoint</div>
+        </div>
+      </div>
+
+      <div class="stage rv">
+        <div class="cell c">
+          <div class="yr">May 2017</div>
+          <div class="round">Series D</div>
+          <div class="val">$100M · >$1B valuation</div>
+          <div class="note">Joins the unicorn club; endpoint becomes the new standard.</div>
+          <div class="lead-inv">Accel · March Capital · Telstra</div>
+        </div>
+        <div class="mid"><div class="label">Unicorn</div><div class="sub">crossing $1B</div></div>
+        <div class="cell y">
+          <div class="yr">Apr 2024</div>
+          <div class="round">Series C</div>
+          <div class="val">$300M · $1.4B valuation</div>
+          <div class="note">Unicorn in ~3 years from founding; AI-native data security thesis takes hold.</div>
+          <div class="lead-inv">Coatue · Sequoia · Georgian · AT&T</div>
+        </div>
+      </div>
+
+      <div class="stage rv">
+        <div class="cell c">
+          <div class="yr">Jun 2018</div>
+          <div class="round">Series E</div>
+          <div class="val">$200M · >$3B valuation</div>
+          <div class="note">Late-stage growth capital; the last private round before listing.</div>
+          <div class="lead-inv">General Atlantic · Accel · IVP</div>
+        </div>
+        <div class="mid"><div class="label">Growth / crossover</div><div class="sub">$3B → $9B</div></div>
+        <div class="cell y">
+          <div class="yr">Nov 2024 → Jan 2026</div>
+          <div class="round">Series D → F</div>
+          <div class="val">$3B → $6B → $9B</div>
+          <div class="note">Three step-ups in ~14 months; Blackstone anchors the Series F at $9B.</div>
+          <div class="lead-inv">Accel · Sapphire · Greenoaks · Blackstone</div>
+        </div>
+      </div>
+
+      <div class="stage rv">
+        <div class="cell c">
+          <div class="yr">Jun 12, 2019</div>
+          <div class="round">IPO · CRWD</div>
+          <div class="val">$34/sh · $6.7B · raised $612M</div>
+          <div class="note">Prices above range; the venture-to-public transition completes.</div>
+          <div class="lead-inv">Nasdaq listing</div>
+        </div>
+        <div class="mid"><div class="label">Pre-IPO / IPO</div><div class="sub">the public step</div></div>
+        <div class="cell y">
+          <div class="yr">Jun 2, 2026</div>
+          <div class="round">Latest round</div>
+          <div class="val">$300M · $12B valuation</div>
+          <div class="note">Still private. Capital positioned for an eventual IPO or strategic exit.</div>
+          <div class="lead-inv">Evolution Equity Partners (lead)</div>
+        </div>
+      </div>
+
+      <div class="stage rv">
+        <div class="cell c">
+          <div class="yr">Jun 2026</div>
+          <div class="round">Public · 7 yrs on</div>
+          <div class="val">~$195B market cap</div>
+          <div class="note">Among the world's ~100 most valuable companies.</div>
+        </div>
+        <div class="mid"><div class="label">Where the path leads</div><div class="sub">CRWD as the map</div></div>
+        <div class="cell y">
+          <div class="empty">Cyera is here on the curve, public step still ahead.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. VALUATION CHART ============ -->
+  <section>
+    <div class="sec-head rv">
+      <span class="sec-no">02</span>
+      <div>
+        <h2>Valuation by company age</h2>
+        <p class="lead">Plotting private/public valuation against years since founding. The shape rhymes; the slope does not. Cyera is climbing the same staircase roughly twice as fast.</p>
+      </div>
+    </div>
+
+    <div class="chart-card rv">
+      <svg viewBox="0 0 900 430" role="img" aria-label="Valuation by company age, log scale">
+        <!-- gridlines (log scale: 0.1, 1, 10, 100, 1000 B) -->
+        <!-- y maps: $0.1B->y360, $1B->y280, $10B->y200, $100B->y120, $1000B->y40 ; each decade 80px -->
+        <g stroke="var(--line-2)" stroke-width="1">
+          <line x1="70" y1="40"  x2="880" y2="40"/>
+          <line x1="70" y1="120" x2="880" y2="120"/>
+          <line x1="70" y1="200" x2="880" y2="200"/>
+          <line x1="70" y1="280" x2="880" y2="280"/>
+          <line x1="70" y1="360" x2="880" y2="360"/>
+        </g>
+        <g class="axis-lbl" text-anchor="end">
+          <text x="60" y="44">$1T</text>
+          <text x="60" y="124">$100B</text>
+          <text x="60" y="204">$10B</text>
+          <text x="60" y="284">$1B</text>
+          <text x="60" y="364">$100M</text>
+        </g>
+        <!-- x axis: years since founding 0..16, x = 70 + (yr/16)*810 -->
+        <g class="axis-lbl" text-anchor="middle">
+          <text x="70"  y="392">Yr 0</text>
+          <text x="273" y="392">Yr 4</text>
+          <text x="476" y="392">Yr 8</text>
+          <text x="678" y="392">Yr 12</text>
+          <text x="880" y="392">Yr 16</text>
+        </g>
+        <text x="475" y="420" class="axis-lbl" text-anchor="middle" style="letter-spacing:.18em;text-transform:uppercase">Years since founding · log valuation scale</text>
+
+        <!-- CrowdStrike path: (yr, $B)
+             yr6=$1B(y280,x=70+6/16*810=374) yr7=$3B(y~242,x=425) yr8 IPO=$6.7B(y~213,x=475) yr15=$195B(y~134,x=830) -->
+        <polyline fill="none" stroke="var(--crwd)" stroke-width="2.5" stroke-linejoin="round"
+          points="374,280 425,242 475,214 830,135"/>
+        <!-- dashed early stub -->
+        <polyline fill="none" stroke="var(--crwd)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".5"
+          points="171,338 374,280"/>
+        <g fill="var(--crwd)">
+          <circle cx="374" cy="280" r="4.5"/>
+          <circle cx="425" cy="242" r="4.5"/>
+          <circle cx="475" cy="214" r="6" stroke="var(--paper)" stroke-width="2"/>
+          <circle cx="830" cy="135" r="4.5"/>
+        </g>
+        <g class="pt-lbl" fill="var(--crwd)">
+          <text x="368" y="272" text-anchor="end">$1B '17</text>
+          <text x="475" y="206" text-anchor="middle">IPO $6.7B '19</text>
+          <text x="830" y="127" text-anchor="end">$195B '26</text>
+        </g>
+
+        <!-- Cyera path: (yr, $B) founded 2021
+             yr2=$0.5B(2023, y~304,x=171) yr3=$1.4B(2024,y~267,x=222) yr3.5=$3B(y~242,x=247) yr4=$6B(2025,y~218,x=273) yr5=$9B(Jan26,y~205,x=323) yr5=$12B(Jun26,y~195,x=330) -->
+        <polyline fill="none" stroke="var(--cyera)" stroke-width="2.5" stroke-linejoin="round"
+          points="171,304 222,267 247,242 273,218 323,205 333,196"/>
+        <g fill="var(--cyera)">
+          <circle cx="171" cy="304" r="4.5"/>
+          <circle cx="222" cy="267" r="4.5"/>
+          <circle cx="273" cy="218" r="4.5"/>
+          <circle cx="323" cy="205" r="4.5"/>
+          <circle cx="333" cy="196" r="6" stroke="var(--paper)" stroke-width="2"/>
+        </g>
+        <g class="pt-lbl" fill="var(--cyera)">
+          <text x="165" y="316" text-anchor="end">$0.5B '23</text>
+          <text x="345" y="190" text-anchor="start">$12B '26</text>
+        </g>
+
+        <!-- projection arrow for Cyera -->
+        <polyline fill="none" stroke="var(--cyera)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".5"
+          points="333,196 470,170"/>
+        <text x="478" y="168" class="axis-lbl" fill="var(--cyera)" style="font-size:9.5px">?  public step</text>
+      </svg>
+      <p class="chart-note">At the same company age (year 5), CrowdStrike was still sub-$1B and four years from listing; Cyera is already at $12B. The trajectories share a shape, but Cyera's is steeper and pulled forward by roughly a decade of category and capital-cycle tailwinds.</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRODUCT ============ -->
+  <section>
+    <div class="sec-head rv">
+      <span class="sec-no">03</span>
+      <div>
+        <h2>One wedge, then the platform</h2>
+        <p class="lead">Both companies land with a single sharply-defined product, then expand, organically and through acquisition, into an all-in-one console that displaces a stack of point tools. CrowdStrike calls it consolidation; Cyera is building the same motion in data security.</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="pcard c rv">
+        <h3>CrowdStrike Falcon</h3>
+        <div class="wedge">Wedge: endpoint detection &amp; response</div>
+        <ul class="flow">
+          <li><b>Endpoint / next-gen AV</b><span>The single lightweight agent. The whole company starts here.</span></li>
+          <li><b>Threat intel &amp; managed hunting</b><span>Falcon OverWatch, Intelligence.</span></li>
+          <li><b>Identity protection</b><span>Built out via the Preempt acquisition (2020).</span></li>
+          <li><b>Cloud security (CNAPP)</b><span>Workloads, posture, containers.</span></li>
+          <li><b>Next-gen SIEM &amp; log</b><span>Humio / LogScale.</span></li>
+          <li><b>Data protection, exposure mgmt, IT automation, Charlotte AI</b><span>2023–24 platform build-out; Falcon Flex licensing drives module consolidation.</span></li>
+        </ul>
+      </div>
+
+      <div class="pcard y rv">
+        <h3>Cyera</h3>
+        <div class="wedge">Wedge: data security posture mgmt</div>
+        <ul class="flow">
+          <li><b>DSPM</b><span>Discover, classify and protect sensitive data across cloud and SaaS. The starting wedge.</span></li>
+          <li><b>Data loss prevention (DLP)</b><span>Added via Trail Security (~$162M, 2024).</span></li>
+          <li><b>Identity / access</b><span>Otterize acquisition.</span></li>
+          <li><b>AI data security &amp; access governance</b><span>Ryft (AI-ready data lake, ~$100–130M); Shape AI.</span></li>
+          <li><b>Expanded data protection</b><span>Genie Security (~$50M, 2026).</span></li>
+          <li><b>Unified AI-native data platform</b><span>Positioning as the control point between enterprise data, cloud and AI adoption.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. BACKERS ============ -->
+  <section>
+    <div class="sec-head rv">
+      <span class="sec-no">04</span>
+      <div>
+        <h2>The backer overlap</h2>
+        <p class="lead">Accel sits at the center of both stories, leading or co-leading early rounds in each. Beyond that, both companies pull in the same class of late-stage crossover capital as they scale toward the public markets.</p>
+      </div>
+    </div>
+
+    <div class="backers rv">
+      <div class="bcol c">
+        <h4>CrowdStrike<small>2012–2019, pre-IPO</small></h4>
+        <span class="chip">Warburg Pincus</span><span class="chip">CapitalG</span><span class="chip">General Atlantic</span><span class="chip">IVP</span><span class="chip">March Capital</span><span class="chip">Rackspace</span><span class="chip">Telstra</span>
+      </div>
+      <div class="bcol mid">
+        <h4>Shared / same archetype</h4>
+        <span class="chip">Accel</span>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5">Accel led or backed early rounds in both. Each then drew the same kind of growth and crossover capital, brand-name VCs plus large balance-sheet investors, in the run-up to a public listing.</p>
+      </div>
+      <div class="bcol y">
+        <h4>Cyera<small>2020–2026, private</small></h4>
+        <span class="chip">Sequoia</span><span class="chip">Coatue</span><span class="chip">Lightspeed</span><span class="chip">Redpoint</span><span class="chip">Sapphire</span><span class="chip">Greenoaks</span><span class="chip">Georgian</span><span class="chip">Cyberstarts</span><span class="chip">CRV</span><span class="chip">Blackstone</span><span class="chip">Evolution Equity</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. PUBLIC COMPS ============ -->
+  <section>
+    <style>
+      .comps-chart{padding-top:22px}
+      .pub-rows{position:relative}
+      .bar-row{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:14px;padding:8px 0}
+      .bar-row .lab{text-align:right}
+      .bar-row .lab .tk{font-weight:700;font-family:'JetBrains Mono',monospace;font-size:12px}
+      .bar-row .lab .nm{color:var(--muted);font-size:10.5px;display:block;line-height:1.2}
+      .track-wrap{display:flex;align-items:center;gap:9px}
+      .bar{height:25px;border-radius:3px;min-width:3px;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+      .bar.peer{background:#3A3E47}
+      .bar.crwd{background:var(--crwd)}
+      .bar.cyera{background:linear-gradient(90deg,var(--cyera),#0aa39c)}
+      .barval{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+      .barval.cy{color:var(--cyera)}
+      .median-line{position:absolute;top:0;bottom:0;left:calc(146px + (100% - 146px)*0.16);width:0;border-left:2px dashed var(--faint);z-index:3}
+      .median-cap{position:absolute;top:-18px;left:calc(146px + (100% - 146px)*0.16);transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;background:var(--paper);padding:0 6px}
+      .cyera-row{margin-top:8px;border-top:1px solid var(--line);padding-top:16px}
+      .axis-row{display:grid;grid-template-columns:132px 1fr;gap:14px;margin-top:8px}
+      .axis-scale{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);border-top:1px solid var(--line)}
+      .axis-scale span{padding-top:5px}
+    </style>
+    <div class="sec-head rv">
+      <span class="sec-no">05</span>
+      <div>
+        <h2>Public comps: what the market actually pays</h2>
+        <p class="lead">EV / Revenue is the only multiple that carries meaning across this cohort; most of these names are GAAP-unprofitable, so EV/EBITDA and P/E are undefined or distorted. On refreshed June 2026 prices the public group runs from roughly 4x to 40x. Cyera's private mark sits well above the top of that range.</p>
+      </div>
+    </div>
+
+    <div class="chart-card rv">
+      <div class="comps-chart">
+        <div class="pub-rows">
+          <div class="median-cap">public median ~16x</div>
+          <div class="median-line"></div>
+          <div class="bar-row">
+            <div class="lab"><span class="tk">VRNS</span><span class="nm">Varonis</span></div>
+            <div class="track-wrap"><div class="bar peer" style="width:3.7%"></div><span class="barval">3.7x</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="lab"><span class="tk">S</span><span class="nm">SentinelOne</span></div>
+            <div class="track-wrap"><div class="bar peer" style="width:4%"></div><span class="barval">4.0x</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="lab"><span class="tk">ZS</span><span class="nm">Zscaler</span></div>
+            <div class="track-wrap"><div class="bar peer" style="width:15%"></div><span class="barval">~15x</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="lab"><span class="tk">DDOG</span><span class="nm">Datadog</span></div>
+            <div class="track-wrap"><div class="bar peer" style="width:16.5%"></div><span class="barval">~16.5x</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="lab"><span class="tk">PANW</span><span class="nm">Palo Alto</span></div>
+            <div class="track-wrap"><div class="bar peer" style="width:22.5%"></div><span class="barval">~22.5x</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="lab"><span class="tk" style="color:var(--crwd)">CRWD</span><span class="nm">CrowdStrike</span></div>
+            <div class="track-wrap"><div class="bar crwd" style="width:40%"></div><span class="barval">~40x</span></div>
+          </div>
+        </div>
+        <div class="bar-row cyera-row">
+          <div class="lab"><span class="tk" style="color:var(--cyera)">CYERA</span><span class="nm">private · est.</span></div>
+          <div class="track-wrap"><div class="bar cyera" style="width:80%"></div><span class="barval cy">~80x ARR</span></div>
+        </div>
+        <div class="axis-row">
+          <div></div>
+          <div class="axis-scale"><span>0x</span><span>20x</span><span>40x</span><span>60x</span><span>80x</span><span>100x</span></div>
+        </div>
+      </div>
+      <p class="chart-note">EV / Revenue on refreshed June 2026 figures: VRNS and S anchor the low end near 4x (both small, slower-growing, recently sold off), the mid-cap cloud names sit ~15–23x, and CrowdStrike tops the public set near 40x after a sharp 2026 re-rating. Note this is materially higher than the screenshot, which captured an early-2026 snapshot before cybersecurity multiples expanded; CRWD alone roughly doubled from ~$118B to ~$195B. Corrected public median is ~16x. Cyera's ~80x (EV over ~$150M ARR at the $12B round) is about twice the richest public name and roughly five times the median. A private ARR multiple is not a clean match for public trailing revenue, but even generously adjusted, Cyera is the clear outlier.</p>
+    </div>
+  </section>
+
+  <!-- ============ 6. DIVERGENCE ============ -->
+  <section>
+    <div class="diverge rv">
+      <div class="eyebrow">The honest caveat</div>
+      <h2>Where the analogy breaks: the price.</h2>
+      <p class="lead">The playbook rhymes, but Cyera is being underwritten on a multiple CrowdStrike never carried into the public markets, against a fraction of the revenue base, while still burning cash.</p>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">Valuation / ARR multiple</div>
+          <div class="big y">~80×</div>
+          <div class="cmp">Cyera, $12B on ~$150M ARR</div>
+        </div>
+        <div class="metric">
+          <div class="k">CrowdStrike at IPO</div>
+          <div class="big c">~18×</div>
+          <div class="cmp">$6.7B on ~$365M ARR (2019)</div>
+        </div>
+        <div class="metric">
+          <div class="k">Cyera vs CRWD IPO price</div>
+          <div class="big y">+79%</div>
+          <div class="cmp">$12B private now vs $6.7B at CRWD's IPO</div>
+        </div>
+      </div>
+
+      <p class="takeaway"><b>Net:</b> Cyera today resembles CrowdStrike circa its 2018 Series E in company maturity, late-stage private, multi-billion, one private round from a likely listing, but it is priced richer than CrowdStrike was even at IPO, on roughly 40% of CrowdStrike's IPO-era ARR. The structural bet (Accel-backed, single wedge to consolidation platform, hypergrowth, crossover capital, public-market endgame) is the same. The valuation bet is that the AI-data-security category compounds fast enough, and long enough, to grow into an 80x multiple. That is the part of the trade that has no CrowdStrike precedent.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="mono">SOURCES · CrowdStrike SEC 8-K filings (FY20–FY26) · CrowdStrike press releases · Cyera press releases · TechCrunch, Calcalist, SiliconANGLE, Crunchbase News, SecurityWeek, CNBC, Fortune · Tracxn / CB Insights · companiesmarketcap.com</div>
+    <div style="margin-top:10px">Figures as of June 2, 2026. CrowdStrike fiscal years end January 31. Private-round valuations are post-money where reported; some round labels and totals vary by source. ARR multiple for Cyera is approximate and based on reported ~$150M ARR. Prepared as a comparative reference, not investment advice.</div>
+  </footer>
+
+</div>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}})},{threshold:.12});
+  document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(Math.min(i,6)*60)+'ms';obs.observe(el)});
+</script>
+</body>
+</html>
